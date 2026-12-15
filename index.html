@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kecilin Foto · Kompres foto tanpa upload</title>
+<meta name="description" content="Kecilkan ukuran foto ke target KB untuk formulir online, WhatsApp, atau website. Semua diproses di browser, foto tidak diupload ke mana pun.">
+<meta name="theme-color" content="#f7f5f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316171d'/%3E%3Cpath d='M20 44l9-11 7 8 4-5 6 8z' fill='%23ff5c39'/%3E%3Ccircle cx='40' cy='23' r='5' fill='%23ff5c39'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f5f0; --card:#fff; --ink:#16171d; --muted:#6b6a64; --line:#e6e1d6; --soft:#f1ede4;
+  --accent:#ff5c39; --accent-ink:#c2410c; --accent-bg:#fff0ea;
+  --good:#17804f; --good-bg:#e3f4ea; --bad:#b42318; --bad-bg:#fdeceb; --r:18px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+header.top .wrap{display:flex;align-items:center;gap:12px;height:70px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+.aman{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--good);background:var(--good-bg);padding:6px 12px 6px 10px;border-radius:99px;white-space:nowrap}
+.aman svg{width:16px;height:16px}
+
+.hero{padding:18px 0 28px}
+.hero h1{font-size:clamp(32px,5vw,56px);line-height:1.02;letter-spacing:-.04em;margin:0;font-weight:800;max-width:13.5em}
+.hero h1 span{background:linear-gradient(transparent 62%,#ffd2c4 62%)}
+.hero p{max-width:40em;color:var(--muted);margin:16px 0 0;font-size:17px}
+
+.grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:22px;align-items:start;padding-bottom:36px}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* panel pengaturan */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);position:sticky;top:16px}
+@media (max-width:880px){.panel{position:static}}
+.panel > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:18px 20px;cursor:pointer}
+.panel > summary::-webkit-details-marker{display:none}
+.panel > summary h2{margin:0;font-size:17px;font-weight:700}
+.panel > summary .ring{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.panel > summary .chev{width:18px;height:18px;transition:transform .2s;flex:none}
+.panel[open] > summary .chev{transform:rotate(180deg)}
+@media (min-width:881px){.panel > summary{cursor:default;pointer-events:none}.panel > summary .chev,.panel > summary .ring{display:none}}
+.isi{padding:0 20px 20px}
+.grp{padding:16px 0;border-top:1px solid var(--line)}
+.grp:first-child{border-top:0;padding-top:0}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14px;margin:0 0 8px}
+.lbl small{font-weight:500;color:var(--muted);font-size:12.5px}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+
+.preset{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;line-height:1.25}
+.preset button b{display:block;font-size:13.5px}
+.preset button small{color:var(--muted);font-size:12px}
+.preset button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;white-space:nowrap;border:0;background:transparent;border-radius:9px;padding:8px 6px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.inp:focus-within{border-color:var(--ink)}
+.inp input{flex:1;min-width:0;border:0;background:transparent;padding:11px 12px;font-size:17px;outline:none}
+.inp span{padding:0 12px;color:var(--muted);font-weight:600;font-size:14px}
+.inp.salah{border-color:var(--bad)}
+.cepat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cepat button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600}
+.cepat button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+select{width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;font-size:15.5px;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6a64' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.skala{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.warna{display:flex;align-items:center;gap:8px}
+.warna input[type=color]{width:42px;height:36px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+.warna button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line)}
+.privasi{display:flex;gap:10px;align-items:flex-start;background:var(--good-bg);color:#0f5132;border-radius:12px;padding:11px 12px;font-size:13px;margin:4px 0 0}
+.privasi svg{width:18px;height:18px;flex:none;margin-top:1px}
+details.kecil > summary{cursor:pointer;font-weight:700;font-size:14px}
+details.kecil[open] > summary{margin-bottom:8px}
+
+/* area kerja */
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
+  border:2px dashed #cfc8b8;border-radius:var(--r);background:var(--card);padding:44px 20px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover{border-color:var(--ink)}
+.drop .ikon{width:62px;height:62px;border-radius:18px;background:var(--accent-bg);display:grid;place-items:center;color:var(--accent-ink)}
+.drop .ikon svg{width:30px;height:30px}
+.drop h3{margin:6px 0 0;font-size:20px;letter-spacing:-.01em}
+.drop p{margin:0;color:var(--muted);font-size:14px}
+.btn-main{background:var(--ink);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn-main:hover:not(:disabled){background:#2c2e38}
+.btn-main svg,.btn-ghost svg{width:17px;height:17px}
+.btn-ghost{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9.5px 14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn-ghost:hover:not(:disabled){border-color:var(--ink)}
+.drop .btn-main{margin-top:8px}
+.drop.kecil{flex-direction:row;padding:14px 18px;gap:14px;text-align:left;justify-content:flex-start}
+.drop.kecil .ikon{width:42px;height:42px;border-radius:12px}
+.drop.kecil .ikon svg{width:22px;height:22px}
+.drop.kecil h3{margin:0;font-size:16px}
+.drop.kecil .btn-main{margin:0 0 0 auto;padding:9px 14px}
+.drop.kecil .format{display:none}
+@media (max-width:520px){.drop.kecil p{display:none}}
+
+.ringkas{position:sticky;top:10px;z-index:5;margin-top:14px;background:var(--ink);color:#fff;border-radius:var(--r);padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;box-shadow:0 10px 30px -12px rgba(22,23,29,.5)}
+.ringkas .teks{flex:1;min-width:200px}
+.ringkas .teks b{font-size:16px}
+.ringkas .teks div{font-size:13.5px;color:#c9c8c2}
+.ringkas .teks .hemat{background:rgba(126,226,168,.16);color:#8ff0b7;font-weight:700}
+.ringkas .tombol{display:flex;gap:8px;flex-wrap:wrap}
+.ringkas .btn-main{background:var(--accent);color:#1b0a04}
+.ringkas .btn-main:hover:not(:disabled){background:#ff7656}
+.ringkas .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.25)}
+.ringkas .btn-ghost:hover:not(:disabled){border-color:#fff}
+@media (max-width:600px){
+  .ringkas{position:static}
+  .ringkas .tombol{width:100%}
+  .ringkas .tombol button{flex:1;justify-content:center}
+  .ringkas #unduhSemua{flex-basis:100%;order:-1}
+}
+.ringkas .total{position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px;overflow:hidden}
+.ringkas .total i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+.daftar{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px}
+.thumb{width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--soft) repeating-conic-gradient(#e8e3d8 0 25%,transparent 0 50%) 0 0/14px 14px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.kosong img{display:none}
+.nama{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12.5px;color:var(--muted)}
+.hasil{font-size:14px;margin-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.hasil b{font-size:14.5px}
+.hasil .dim{font-size:12.5px;color:var(--muted)}
+.hasil .fmt{font-size:11px;font-weight:700;letter-spacing:.04em;background:var(--soft);border-radius:6px;padding:1px 6px}
+.hemat{background:var(--good-bg);color:var(--good);font-weight:700;font-size:12.5px;border-radius:99px;padding:1px 8px}
+.naik{background:var(--bad-bg);color:var(--bad);font-weight:700;font-size:12.5px;border-radius:99px;padding:1px 8px}
+.err{color:var(--bad);font-weight:600;font-size:13.5px}
+.tunggu{color:var(--muted);font-size:13.5px}
+.catatan{font-size:12.5px;color:var(--muted);margin-top:2px}
+.catatan.waspada{color:var(--accent-ink)}
+.catatan:empty{display:none}
+.prog{height:4px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:6px;display:none}
+.prog i{display:block;height:100%;width:40%;background:var(--accent);border-radius:4px;animation:jalan 1.1s ease-in-out infinite}
+@keyframes jalan{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.item[data-status=proses] .prog,.item[data-status=antre].ulang .prog{display:block}
+.item[data-status=antre] .prog i{animation:none;width:0}
+.item.ulang .hasil{opacity:.5}
+.aksi{display:flex;gap:6px;align-items:center}
+.aksi .btn-main,.aksi .btn-ghost{padding:8px 12px;font-size:14px;border-radius:10px}
+.x{width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center}
+.x:hover{background:var(--soft);color:var(--ink)}
+.x svg{width:18px;height:18px}
+@media (max-width:600px){
+  .item{grid-template-columns:60px minmax(0,1fr);position:relative;padding-right:42px;align-items:start}
+  .thumb{width:60px;height:60px}
+  .aksi{grid-column:2;flex-wrap:wrap}
+  .aksi .x{position:absolute;top:6px;right:6px}
+}
+
+.kosong-info{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kosong-info div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kosong-info b{display:block;font-size:15px;margin-bottom:4px}
+.kosong-info p{margin:0;font-size:13.5px;color:var(--muted)}
+.kosong-info .n{width:28px;height:28px;border-radius:9px;background:var(--accent-bg);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:10px}
+@media (max-width:640px){.kosong-info{grid-template-columns:1fr}}
+
+.faq{padding:8px 0 30px;max-width:780px}
+.faq h2{font-size:24px;letter-spacing:-.02em;margin:0 0 12px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px}
+.faq summary{cursor:pointer;font-weight:700}
+.faq p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:13px;color:var(--muted)}
+
+/* seret file */
+.seret-layar{position:fixed;inset:0;z-index:50;background:rgba(22,23,29,.72);display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .15s}
+.seret-layar div{border:3px dashed rgba(255,255,255,.7);border-radius:24px;padding:40px 50px}
+body.seret .seret-layar{opacity:1}
+
+/* dialog pembanding */
+dialog{width:min(1100px,96vw);height:min(94vh,940px);max-height:none;padding:0;border:0;border-radius:20px;background:var(--card);color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+@media (max-width:600px){dialog{width:100vw;height:100vh;height:100dvh;max-width:none;border-radius:0}.label2{font-size:12px}}
+dialog::backdrop{background:rgba(22,23,29,.7)}
+.dkepala{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+.dkepala b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkepala .seg{flex:none}
+.dkepala .seg button{padding:6px 12px;font-size:13px}
+.label2{display:flex;justify-content:space-between;gap:10px;padding:10px 18px;font-size:13px;color:var(--muted)}
+.label2 span:last-child{text-align:right}
+.label2 b{color:var(--ink)}
+.bwrap{flex:1;min-height:0;overflow:auto;background:var(--soft) repeating-conic-gradient(#e8e3d8 0 25%,transparent 0 50%) 0 0/20px 20px}
+.bstage{position:relative;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.bstage.zoom{touch-action:auto}
+.bstage img{display:block;width:100%;height:auto;pointer-events:none}
+.bstage img.atas{position:absolute;inset:0;height:100%}
+.garis{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.garis::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316171d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E");background-size:20px;background-repeat:no-repeat;background-position:center}
+.bkaki{padding:10px 18px 16px;display:flex;align-items:center;gap:14px}
+.bkaki input{flex:1}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:60;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){.aman span{display:none}.aman{padding:7px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#16171d"/><path d="M20 44l9-11 7 8 4-5 6 8z" fill="#ff5c39"/><circle cx="40" cy="23" r="5" fill="#ff5c39"/></svg>
+      Kecilin Foto
+    </a>
+    <span class="aman"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Foto tidak diupload</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Kecilkan ukuran foto, <span>langsung di browser</span>.</h1>
+    <p>Pas untuk formulir online yang membatasi ukuran file, kirim lewat WhatsApp atau email, dan mempercepat website. Foto diproses di perangkatmu sendiri dan tidak pernah dikirim ke server.</p>
+  </section>
+
+  <div class="grid">
+    <details class="panel" id="panel" open>
+      <summary>
+        <h2>Pengaturan</h2>
+        <span class="ring" id="panelRing"></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="isi">
+        <div class="grp">
+          <div class="lbl">Mau dipakai untuk apa?</div>
+          <div class="preset" id="preset">
+            <button type="button" data-p="formulir"><b>Formulir online</b><small>maks 200 KB</small></button>
+            <button type="button" data-p="pasfoto"><b>Pas foto</b><small>maks 100 KB</small></button>
+            <button type="button" data-p="wa"><b>WhatsApp &amp; email</b><small>maks 1 MB</small></button>
+            <button type="button" data-p="web"><b>Website</b><small>WebP 1600 px</small></button>
+          </div>
+        </div>
+
+        <div class="grp">
+          <div class="lbl">Cara mengecilkan</div>
+          <div class="seg" id="mode" role="group" aria-label="Cara mengecilkan">
+            <button type="button" data-m="target">Target ukuran</button>
+            <button type="button" data-m="kualitas">Atur kualitas</button>
+          </div>
+          <div id="boxTarget" style="margin-top:14px">
+            <label class="lbl" for="target">Ukuran maksimal per foto</label>
+            <div class="inp" id="targetInp"><input id="target" class="num" inputmode="numeric" autocomplete="off"><span>KB</span></div>
+            <div class="cepat" id="targetCepat">
+              <button type="button" data-k="50">50</button><button type="button" data-k="100">100</button><button type="button" data-k="200">200</button>
+              <button type="button" data-k="300">300</button><button type="button" data-k="500">500</button><button type="button" data-k="1000">1 MB</button><button type="button" data-k="2000">2 MB</button>
+            </div>
+            <p class="hint" id="targetHint">Hasil dibuat sedikit di bawah target supaya lolos di semua formulir. Kalau perlu, resolusi ikut diturunkan supaya foto tidak pecah.</p>
+          </div>
+          <div id="boxKualitas" style="margin-top:14px">
+            <label class="lbl" for="kualitas">Kualitas <b class="num" id="kualitasNilai"></b></label>
+            <input type="range" id="kualitas" min="10" max="100" step="1">
+            <div class="skala"><span>File lebih kecil</span><span>Lebih tajam</span></div>
+            <p class="hint">75 sampai 85 biasanya sudah tidak terlihat bedanya di layar HP.</p>
+          </div>
+        </div>
+
+        <div class="grp">
+          <label class="lbl" for="maks">Resolusi maksimal <small>sisi terpanjang</small></label>
+          <select id="maks">
+            <option value="0">Asli (tidak diubah)</option>
+            <option value="3840">3840 px (4K)</option>
+            <option value="2560">2560 px</option>
+            <option value="1920">1920 px (Full HD)</option>
+            <option value="1600">1600 px</option>
+            <option value="1280">1280 px</option>
+            <option value="1024">1024 px</option>
+            <option value="800">800 px</option>
+            <option value="640">640 px</option>
+            <option value="-1">Atur sendiri…</option>
+          </select>
+          <div class="inp" id="maksSendiriBox" style="margin-top:8px"><input id="maksSendiri" class="num" inputmode="numeric" autocomplete="off" aria-label="Resolusi maksimal dalam piksel"><span>px</span></div>
+          <p class="hint">Foto yang lebih kecil dari angka ini tidak diperbesar.</p>
+        </div>
+
+        <div class="grp">
+          <div class="lbl">Format hasil</div>
+          <div class="seg" id="format" role="group" aria-label="Format hasil">
+            <button type="button" data-f="jpeg">JPG</button>
+            <button type="button" data-f="webp">WebP</button>
+            <button type="button" data-f="png">PNG</button>
+            <button type="button" data-f="asli">Sama</button>
+          </div>
+          <p class="hint" id="formatKet"></p>
+          <div id="latarBox" style="margin-top:12px">
+            <div class="lbl" style="margin-bottom:6px">Latar untuk bagian transparan</div>
+            <div class="warna">
+              <input type="color" id="latar" aria-label="Pilih warna latar">
+              <button type="button" data-w="#ffffff" style="background:#fff" aria-label="Putih"></button>
+              <button type="button" data-w="#000000" style="background:#000" aria-label="Hitam"></button>
+              <button type="button" data-w="#db1f26" style="background:#db1f26" aria-label="Merah (pas foto)"></button>
+              <button type="button" data-w="#1f4fd8" style="background:#1f4fd8" aria-label="Biru (pas foto)"></button>
+            </div>
+            <p class="hint">JPG tidak mendukung transparan, jadi bagian transparan pada PNG diisi warna ini.</p>
+          </div>
+        </div>
+
+        <div class="grp">
+          <details class="kecil">
+            <summary>Nama file hasil</summary>
+            <label class="lbl" for="akhiran" style="font-weight:600">Tambahan di belakang nama</label>
+            <div class="inp"><input id="akhiran" autocomplete="off" spellcheck="false" placeholder="kosongkan agar nama sama"></div>
+            <p class="hint">Contoh: <span class="num" id="contohNama"></span></p>
+          </details>
+        </div>
+
+        <p class="privasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Metadata seperti lokasi GPS, tanggal, dan info kamera ikut terhapus dari hasil. Lebih aman untuk dibagikan.</span></p>
+      </div>
+    </details>
+
+    <section class="kerja" aria-label="Foto">
+      <div class="drop" id="drop" role="button" tabindex="-1">
+        <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+        <div>
+          <h3 id="dropJudul">Pilih foto atau tarik ke sini</h3>
+          <p id="dropKet">Bisa banyak sekaligus. Bisa juga tempel dengan Ctrl+V.</p>
+          <p class="format" style="margin-top:4px;font-size:12.5px">JPG, PNG, WebP, GIF, BMP, dan HEIC (di Safari)</p>
+        </div>
+        <button class="btn-main" type="button" id="btnPilih"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Pilih foto</span></button>
+        <input type="file" id="pilih" accept="image/*,.heic,.heif" multiple hidden>
+      </div>
+
+      <div class="kosong-info" id="kosongInfo">
+        <div><span class="n">1</span><b>Pilih tujuan</b><p>Misalnya formulir online maksimal 200 KB, atau atur sendiri.</p></div>
+        <div><span class="n">2</span><b>Masukkan foto</b><p>Satu atau puluhan foto sekaligus. Langsung dikecilkan otomatis.</p></div>
+        <div><span class="n">3</span><b>Unduh hasilnya</b><p>Satu per satu, atau semuanya dalam satu file ZIP.</p></div>
+      </div>
+
+      <div class="ringkas" id="ringkas" hidden>
+        <div class="teks">
+          <b id="rJudul"></b>
+          <div id="rUkuran"></div>
+        </div>
+        <div class="tombol">
+          <button class="btn-ghost" type="button" id="hapusSemua">Hapus semua</button>
+          <button class="btn-ghost" type="button" id="bagikan" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Bagikan</button>
+          <button class="btn-main" type="button" id="unduhSemua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg><span id="unduhLbl">Unduh semua</span></button>
+        </div>
+        <div class="total"><i id="rProg"></i></div>
+      </div>
+
+      <ul class="daftar" id="daftar" aria-live="polite"></ul>
+    </section>
+  </div>
+
+  <section class="faq">
+    <h2>Pertanyaan yang sering muncul</h2>
+    <details><summary>Apakah fotoku diupload ke server?</summary><p>Tidak. Semua proses berjalan di browser memakai kemampuan perangkatmu sendiri. Kamu bahkan bisa memutus internet setelah halaman terbuka, dan Kecilin Foto tetap jalan.</p></details>
+    <details><summary>Formulir minta maksimal 200 KB. Apakah hasilnya pasti lolos?</summary><p>Hasil dibuat di bawah 200.000 byte. Angka ini lebih kecil dari batas 200 KB versi mana pun (ada sistem yang menghitung 1 KB = 1000 byte, ada yang 1024 byte), jadi aman. Di komputer, ukurannya akan tampil sekitar 195 KB.</p></details>
+    <details><summary>Kenapa resolusi fotoku ikut turun?</summary><p>Kalau target ukurannya kecil, menurunkan kualitas terlalu jauh akan membuat foto terlihat pecah dan kotak-kotak. Kecilin Foto menjaga kualitas tetap wajar, lalu menurunkan resolusi secukupnya. Untuk dilihat di layar, hasilnya jauh lebih enak dipandang.</p></details>
+    <details><summary>Pilih JPG, WebP, atau PNG?</summary><p>JPG untuk foto dan formulir, karena diterima di mana saja. WebP lebih kecil dengan kualitas sama, cocok untuk website. PNG untuk screenshot, logo, atau gambar dengan bagian transparan.</p></details>
+    <details><summary>Foto iPhone (HEIC) tidak bisa dibuka?</summary><p>Safari di iPhone dan Mac bisa membaca HEIC. Chrome dan browser lain belum. Buka Kecilin Foto lewat Safari, atau atur kamera iPhone ke Pengaturan → Kamera → Format → Paling Kompatibel supaya foto tersimpan sebagai JPG.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Kecilin Foto. Semua foto diproses di browser dan tidak disimpan di mana pun.</div>
+</footer>
+
+<div class="seret-layar" aria-hidden="true"><div>Lepaskan foto di sini</div></div>
+
+<dialog id="banding" aria-labelledby="bNama">
+  <div class="dkepala">
+    <b id="bNama"></b>
+    <div class="seg" role="group" aria-label="Perbesaran">
+      <button type="button" data-z="fit">Pas layar</button>
+      <button type="button" data-z="100">100%</button>
+    </div>
+    <button class="x" type="button" id="bTutup" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="label2"><span>◀ <b>Asli</b> <span class="num" id="bLabAsli"></span></span><span><b>Hasil</b> <span class="num" id="bLabHasil"></span> ▶</span></div>
+  <div class="bwrap" id="bWrap">
+    <div class="bstage" id="bStage">
+      <img id="bAsli" alt="Foto asli">
+      <img id="bHasil" class="atas" alt="Foto hasil">
+      <div class="garis" id="bGaris"></div>
+    </div>
+  </div>
+  <div class="bkaki">
+    <input type="range" id="bGeser" min="0" max="100" step="0.5" value="50" aria-label="Geser pembatas asli dan hasil">
+    <button class="btn-main" type="button" id="bUnduh">Unduh hasil</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const KEY = 'kecilin-foto-v1';
+  const nf1 = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 1});
+  const nf2 = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 2});
+  const ukuran = b => b < 1024 ? b + ' B' : b < 1048576 ? nf1.format(b / 1024) + ' KB' : nf2.format(b / 1048576) + ' MB';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  let tToast;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('on'), 2800); };
+
+  // ---------- pengaturan ----------
+  const AWAL = {mode: 'target', targetKB: 200, kualitas: 80, maks: 0, maksSendiri: 1500, format: 'jpeg', latar: '#ffffff', akhiran: '-kecil'};
+  const S = Object.assign({}, AWAL, muat());
+  function muat() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  const simpan = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const PRESET = {
+    formulir: {mode: 'target', targetKB: 200, maks: 0, format: 'jpeg'},
+    pasfoto: {mode: 'target', targetKB: 100, maks: 0, format: 'jpeg'},
+    wa: {mode: 'target', targetKB: 1000, maks: 2560, format: 'jpeg'},
+    web: {mode: 'kualitas', kualitas: 78, maks: 1600, format: 'webp'},
+  };
+
+  const bisaWebp = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; return c.toDataURL('image/webp').startsWith('data:image/webp'); } catch (e) { return false; } })();
+  if (!bisaWebp && S.format === 'webp') S.format = 'jpeg';
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const BATAS_AREA = iOS ? 16777216 : 100e6;       // batas ukuran canvas yang aman
+  const EXT = {'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/png': '.png'};
+  const LABEL = {'image/jpeg': 'JPG', 'image/webp': 'WEBP', 'image/png': 'PNG'};
+  const bisaBagikan = (() => { try { return !!navigator.canShare && navigator.canShare({files: [new File(['x'], 'a.jpg', {type: 'image/jpeg'})]}); } catch (e) { return false; } })();
+
+  const tipeAsli = f => {
+    const t = (f.type || '').toLowerCase();
+    if (t === 'image/jpg' || t === 'image/pjpeg') return 'image/jpeg';
+    if (t) return t;
+    const m = /\.(\w+)$/.exec(f.name || '');
+    return m ? ({jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif'}[m[1].toLowerCase()] || '') : '';
+  };
+  function mimeHasil(asal) {
+    if (S.format === 'asli') return asal === 'image/png' || asal === 'image/jpeg' || (asal === 'image/webp' && bisaWebp) ? asal : 'image/jpeg';
+    return 'image/' + S.format;
+  }
+  const maksPx = () => S.maks === -1 ? (S.maksSendiri > 0 ? S.maksSendiri : 0) : S.maks;
+  const dasar = n => (n || 'foto').replace(/\.[^.]+$/, '') || 'foto';
+  const namaHasil = (nama, mime) => dasar(nama) + S.akhiran + EXT[mime];
+
+  // ---------- panel ----------
+  function isiPanel() {
+    const aktif = document.activeElement;
+    $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.mode));
+    $('#boxTarget').hidden = S.mode !== 'target';
+    $('#boxKualitas').hidden = S.mode !== 'kualitas';
+    if (aktif !== $('#target')) { $('#target').value = S.targetKB; $('#targetInp').classList.remove('salah'); }
+    $$('#targetCepat button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === S.targetKB));
+    $('#kualitas').value = S.kualitas;
+    $('#kualitasNilai').textContent = S.kualitas;
+    const opsi = [...$('#maks').options].map(o => +o.value);
+    if (S.maks !== -1 && !opsi.includes(S.maks)) { S.maksSendiri = S.maks; S.maks = -1; }
+    $('#maks').value = S.maks;
+    $('#maksSendiriBox').hidden = S.maks !== -1;
+    if (aktif !== $('#maksSendiri')) $('#maksSendiri').value = S.maksSendiri || '';
+    $$('#format button').forEach(b => {
+      b.setAttribute('aria-pressed', b.dataset.f === S.format);
+      if (b.dataset.f === 'webp' && !bisaWebp) { b.disabled = true; b.title = 'Browser ini belum bisa membuat WebP'; }
+    });
+    const ket = {
+      jpeg: 'Paling cocok untuk foto. Diterima di semua formulir dan aplikasi.',
+      webp: 'Sekitar 25 sampai 35% lebih kecil dari JPG dengan kualitas yang sama. Cocok untuk website, tapi belum semua formulir menerimanya.',
+      png: 'Tanpa kehilangan detail, cocok untuk screenshot dan logo. Untuk foto, ukurannya biasanya besar.' +
+        (S.mode === 'target' ? ' PNG tidak punya pengaturan kualitas, jadi ukurannya dikecilkan lewat resolusi.' : ' Pengaturan kualitas tidak berpengaruh pada PNG.'),
+      asli: 'Format mengikuti file asli. GIF, BMP, HEIC, dan format lain diubah ke JPG.',
+    };
+    $('#formatKet').textContent = ket[S.format];
+    $('#latarBox').hidden = !(S.format === 'jpeg' || S.format === 'asli');
+    $('#latar').value = S.latar;
+    $$('.warna button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === S.latar));
+    if (aktif !== $('#akhiran')) $('#akhiran').value = S.akhiran;
+    $('#contohNama').textContent = 'IMG_2041' + S.akhiran + EXT[mimeHasil('image/jpeg')];
+    $$('#preset button').forEach(b => {
+      const p = PRESET[b.dataset.p];
+      b.setAttribute('aria-pressed', Object.keys(p).every(k => S[k] === p[k]));
+    });
+    const m = maksPx();
+    $('#panelRing').textContent = (S.mode === 'target' ? `maks ${ukuranTarget()}` : `kualitas ${S.kualitas}`) + ' · ' +
+      (S.format === 'asli' ? 'format asli' : LABEL['image/' + S.format]) + (m ? ` · ${m} px` : '');
+  }
+  const ukuranTarget = () => S.targetKB >= 1000 && S.targetKB % 100 === 0 ? nf1.format(S.targetKB / 1000) + ' MB' : S.targetKB + ' KB';
+
+  let tUbah;
+  function ubah(prosesUlang = true) {
+    simpan(); isiPanel();
+    if (!prosesUlang) return;
+    clearTimeout(tUbah);
+    tUbah = setTimeout(() => {
+      versi++;
+      files.forEach(f => { if (!f.rusak) { f.status = 'antre'; perbarui(f); } });
+      ringkas(); jalankan();
+    }, 350);
+  }
+
+  $$('#mode button').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.m; ubah(); }));
+  $('#target').addEventListener('input', e => {
+    const v = parseInt(e.target.value.replace(/\D/g, ''), 10);
+    const ok = v >= 5 && v <= 100000;
+    $('#targetInp').classList.toggle('salah', !ok);
+    $('#targetHint').textContent = ok ? 'Hasil dibuat sedikit di bawah target supaya lolos di semua formulir. Kalau perlu, resolusi ikut diturunkan supaya foto tidak pecah.' : 'Isi angka antara 5 dan 100.000 KB.';
+    if (ok) { S.targetKB = v; ubah(); }
+  });
+  $('#target').addEventListener('blur', () => isiPanel());
+  $$('#targetCepat button').forEach(b => b.addEventListener('click', () => { S.targetKB = +b.dataset.k; $('#target').value = S.targetKB; ubah(); }));
+  $('#kualitas').addEventListener('input', e => { S.kualitas = +e.target.value; ubah(); });
+  $('#maks').addEventListener('change', e => { S.maks = +e.target.value; ubah(); if (S.maks === -1) $('#maksSendiri').focus(); });
+  $('#maksSendiri').addEventListener('input', e => { const v = parseInt(e.target.value.replace(/\D/g, ''), 10); if (v >= 16) { S.maksSendiri = Math.min(v, 20000); ubah(); } });
+  $$('#format button').forEach(b => b.addEventListener('click', () => { S.format = b.dataset.f; ubah(); }));
+  $('#latar').addEventListener('input', e => { S.latar = e.target.value; ubah(); });
+  $$('.warna button').forEach(b => b.addEventListener('click', () => { S.latar = b.dataset.w; ubah(); }));
+  $('#akhiran').addEventListener('input', e => {
+    S.akhiran = e.target.value.replace(/[\\/:*?"<>|]/g, '').slice(0, 40);
+    files.forEach(f => { if (f.hasil) f.hasil.nama = f.hasil.asli ? dasar(f.nama) + S.akhiran + (/\.[^.]+$/.exec(f.nama) || ['.jpg'])[0] : namaHasil(f.nama, f.hasil.blob.type); });
+    ubah(false);
+  });
+  $$('#preset button').forEach(b => b.addEventListener('click', () => { Object.assign(S, PRESET[b.dataset.p]); ubah(); toast('Pengaturan diganti. Foto diproses ulang otomatis.'); }));
+
+  // ---------- gambar ----------
+  async function buka(file) {
+    if ('createImageBitmap' in window) {
+      try { return await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch (e) { /* coba cara lain */ }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  }
+
+  // Gambar ulang ke ukuran w×h. Kalau mengecil jauh, turun bertahap supaya hasilnya halus.
+  function gambar(src, sw, sh, w, h, latar) {
+    let cur = src, cw = sw, ch = sh;
+    while (cw / 2 >= w && ch / 2 >= h && cw > 2048) {
+      const c = document.createElement('canvas');
+      c.width = Math.round(cw / 2); c.height = Math.round(ch / 2);
+      const x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(cur, 0, 0, c.width, c.height);
+      if (cur !== src) { cur.width = cur.height = 0; }
+      cur = c; cw = c.width; ch = c.height;
+    }
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    if (latar) { x.fillStyle = latar; x.fillRect(0, 0, w, h); }
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(cur, 0, 0, w, h);
+    if (cur !== src) { cur.width = cur.height = 0; }
+    return c;
+  }
+  const encode = (cv, mime, q) => new Promise((res, rej) =>
+    cv.toBlob(b => b ? res(b) : rej(new Error('Browser gagal membuat gambar. Coba resolusi lebih kecil.')), mime, q));
+
+  // Selama sisi terpanjang masih di atas 1600 px, kualitas dijaga minimal 70 dan resolusi yang diturunkan.
+  // Di bawah itu, kualitas boleh turun sampai 42 sebelum resolusi diturunkan lagi.
+  const QMIN = 0.42, QBAIK = 0.7, QMAX = 0.92, SISI_NYAMAN = 1600;
+  async function kompres(it, src, basi) {
+    const sw = it.w, sh = it.h, asal = tipeAsli(it.file), mime = mimeHasil(asal);
+    const latar = mime === 'image/jpeg' ? S.latar : null;
+    const catatan = [];
+    const m = maksPx();
+    let skala = m ? Math.min(1, m / Math.max(sw, sh)) : 1;
+    if (sw * sh * skala * skala > BATAS_AREA) { skala = Math.sqrt(BATAS_AREA / (sw * sh)); catatan.push('Resolusi diturunkan karena batas browser di perangkat ini.'); }
+    const dim = s => [Math.max(1, Math.round(sw * s)), Math.max(1, Math.round(sh * s))];
+    const target = S.targetKB * 1000;
+    let hasil = null;
+
+    if (S.mode === 'kualitas') {
+      const [w, h] = dim(skala);
+      const blob = await encode(gambar(src, sw, sh, w, h, latar), mime, S.kualitas / 100);
+      hasil = {blob, w, h, q: mime === 'image/png' ? null : S.kualitas};
+    } else if (mime === 'image/png') {
+      for (let i = 0; i < 14; i++) {
+        const [w, h] = dim(skala);
+        const blob = await encode(gambar(src, sw, sh, w, h, latar), mime);
+        if (basi()) return null;
+        hasil = {blob, w, h, q: null};
+        if (blob.size <= target) break;
+        hasil.lewat = true;
+        if (w <= 24 || h <= 24) break;
+        skala *= Math.max(0.4, Math.min(0.94, Math.sqrt(target / blob.size) * 0.95));
+      }
+    } else {
+      for (let i = 0; i < 12; i++) {
+        const [w, h] = dim(skala);
+        const cv = gambar(src, sw, sh, w, h, latar);
+        const sisi = Math.max(w, h), lantai = sisi > SISI_NYAMAN ? QBAIK : QMIN;
+        const kecil = await encode(cv, mime, lantai);
+        if (basi()) return null;
+        if (kecil.size > target) {
+          // kualitas terendah yang wajar pun masih terlalu besar: turunkan resolusi
+          hasil = {blob: kecil, w, h, q: Math.round(lantai * 100), lewat: true};
+          if (w <= 24 || h <= 24) break;
+          let baru = skala * Math.max(0.3, Math.min(0.94, Math.sqrt(target / kecil.size) * 0.96));
+          if (sisi > SISI_NYAMAN) baru = Math.max(baru, SISI_NYAMAN / Math.max(sw, sh));   // berhenti dulu di 1600 px, coba kualitas lebih rendah
+          skala = baru;
+          continue;
+        }
+        const besar = await encode(cv, mime, QMAX);
+        if (basi()) return null;
+        if (besar.size <= target) { hasil = {blob: besar, w, h, q: Math.round(QMAX * 100)}; break; }
+        let lo = lantai, hi = QMAX, terbaik = {blob: kecil, q: lantai};
+        for (let k = 0; k < 6; k++) {
+          const mid = (lo + hi) / 2, b = await encode(cv, mime, mid);
+          if (basi()) return null;
+          if (b.size <= target) { terbaik = {blob: b, q: mid}; lo = mid; } else hi = mid;
+        }
+        hasil = {blob: terbaik.blob, w, h, q: Math.round(terbaik.q * 100)};
+        break;
+      }
+    }
+    if (!hasil) return null;
+    if (hasil.blob.type !== mime) catatan.push(`Browser ini tidak bisa membuat ${LABEL[mime]}, jadi hasilnya ${LABEL[hasil.blob.type] || hasil.blob.type}.`);
+    if (hasil.lewat) hasil.waspada = true;
+    if (hasil.lewat) catatan.push(`Belum bisa sampai ${ukuranTarget()}. Ini hasil terkecil yang masih layak dilihat.`);
+    if (asal === 'image/gif') catatan.push('GIF bergerak hanya diambil gambar pertamanya.');
+
+    // Kalau hasil malah lebih besar dan tidak ada perubahan ukuran/format, pakai file asli
+    const ukuranSama = hasil.w === sw && hasil.h === sh;
+    if (hasil.blob.size >= it.file.size && ukuranSama && hasil.blob.type === asal && (S.mode === 'kualitas' || it.file.size <= target)) {
+      return {blob: it.file, w: sw, h: sh, q: null, asli: true,
+        nama: dasar(it.nama) + S.akhiran + ((/\.[^.]+$/.exec(it.nama) || [EXT[asal] || '.jpg'])[0]),
+        catatan: 'File aslinya sudah lebih kecil dari hasil kompres, jadi file asli yang dipakai (metadata tidak diubah).'};
+    }
+    if (hasil.blob.size > it.file.size) {
+      hasil.waspada = true;
+      catatan.push(hasil.blob.type !== asal && LABEL[asal]
+        ? `Lebih besar dari aslinya karena diubah ke ${LABEL[hasil.blob.type]}. Pilih format "Sama" supaya tetap ${LABEL[asal]}.`
+        : 'Lebih besar dari aslinya. Coba turunkan kualitas atau resolusi.');
+    }
+    const mimeAkhir = EXT[hasil.blob.type] ? hasil.blob.type : mime;
+    hasil.nama = namaHasil(it.nama, mimeAkhir);
+    hasil.catatan = catatan.join(' ');
+    return hasil;
+  }
+
+  // ---------- antrean ----------
+  let files = [], urut = 0, versi = 0, jalan = false;
+  async function jalankan() {
+    if (jalan) return;
+    jalan = true;
+    try {
+      let it;
+      while ((it = files.find(f => !f.rusak && f.versi !== versi))) {
+        const v = versi;
+        await proses(it, v);
+        await new Promise(r => setTimeout(r, 0));
+      }
+    } finally { jalan = false; ringkas(); }
+  }
+  async function proses(it, v) {
+    const basi = () => v !== versi || !files.includes(it);
+    it.status = 'proses'; perbarui(it); ringkas();
+    let src;
+    try {
+      src = await buka(it.file);
+    } catch (e) {
+      it.rusak = true; it.status = 'gagal';
+      it.err = /hei[cf]/i.test(tipeAsli(it.file) + it.nama) ? 'Browser ini belum bisa membaca HEIC. Buka lewat Safari, atau ubah ke JPG dulu.' : 'File ini tidak bisa dibaca sebagai gambar.';
+      perbarui(it); return;
+    }
+    try {
+      it.w = src.width || src.naturalWidth; it.h = src.height || src.naturalHeight;
+      const h = await kompres(it, src, basi);
+      if (!h || basi()) return;
+      if (it.hasil && it.hasil.url) URL.revokeObjectURL(it.hasil.url);
+      h.url = URL.createObjectURL(h.blob);
+      it.hasil = h; it.status = 'selesai'; it.versi = v; it.err = null;
+    } catch (e) {
+      if (basi()) return;
+      it.status = 'gagal'; it.err = e.message || 'Gagal memproses foto ini.'; it.versi = v;
+    } finally {
+      if (src && src.close) src.close();
+      perbarui(it); ringkas();
+    }
+  }
+
+  // ---------- daftar ----------
+  const IKON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function tambah(daftar) {
+    const semua = [...daftar];
+    const baru = semua.filter(f => /^image\//i.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif|tiff?)$/i.test(f.name || ''));
+    for (const f of baru) {
+      const it = {id: ++urut, file: f, nama: f.name || `tempel-${urut}.png`, urlAsli: URL.createObjectURL(f), status: 'antre', versi: -1};
+      files.push(it); buatEl(it);
+    }
+    if (semua.length > baru.length) toast(`${semua.length - baru.length} file dilewati karena bukan gambar.`);
+    if (baru.length) { ringkas(); jalankan(); }
+  }
+  function buatEl(it) {
+    const li = document.createElement('li');
+    li.className = 'item';
+    li.innerHTML = `<div class="thumb"><img alt="" decoding="async"></div>
+      <div class="info"><div class="nama"></div><div class="meta num"></div><div class="hasil"></div><div class="catatan"></div><div class="prog"><i></i></div></div>
+      <div class="aksi">
+        <button class="btn-ghost" type="button" data-a="banding">Bandingkan</button>
+        <button class="btn-main" type="button" data-a="unduh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>Unduh</button>
+        <button class="x" type="button" data-a="hapus" aria-label="Hapus foto">${IKON_X}</button>
+      </div>`;
+    const img = li.querySelector('img');
+    img.onerror = () => li.querySelector('.thumb').classList.add('kosong');
+    img.src = it.urlAsli;
+    li.querySelector('.nama').textContent = it.nama;
+    li.querySelector('.nama').title = it.nama;
+    li.querySelector('[data-a=banding]').addEventListener('click', () => bukaBanding(it));
+    li.querySelector('[data-a=unduh]').addEventListener('click', () => it.hasil && unduhBlob(it.hasil.blob, it.hasil.nama));
+    li.querySelector('[data-a=hapus]').addEventListener('click', () => hapus(it));
+    it.el = li;
+    $('#daftar').append(li);
+    perbarui(it);
+  }
+  function perbarui(it) {
+    const e = it.el;
+    if (!e) return;
+    e.dataset.status = it.status;
+    e.querySelector('.meta').textContent = ukuran(it.file.size) + (it.w ? ` · ${it.w}×${it.h}` : '');
+    const h = it.hasil, box = e.querySelector('.hasil');
+    if (it.status === 'gagal') box.innerHTML = `<span class="err">${esc(it.err)}</span>`;
+    else if (h) {
+      const hemat = 1 - h.blob.size / it.file.size, persen = Math.round(Math.abs(hemat) * 100);
+      box.innerHTML = `<b class="num">${ukuran(h.blob.size)}</b><span class="fmt">${LABEL[h.blob.type] || 'ASLI'}</span><span class="num dim">${h.w}×${h.h}${h.q ? ' · q' + h.q : ''}</span>` +
+        (persen >= 1 ? (hemat > 0 ? `<span class="hemat">−${persen}%</span>` : `<span class="naik">+${persen}%</span>`) : '');
+    } else box.innerHTML = `<span class="tunggu">${it.status === 'proses' ? 'Sedang dikecilkan…' : 'Menunggu giliran…'}</span>`;
+    e.querySelector('.catatan').textContent = it.status === 'gagal' ? '' : (h && h.catatan) || '';
+    e.querySelector('.catatan').classList.toggle('waspada', !!(h && h.waspada));
+    e.classList.toggle('ulang', !!h && it.status !== 'selesai' && it.status !== 'gagal');
+    e.querySelector('[data-a=unduh]').disabled = !h || it.status === 'gagal';
+    e.querySelector('[data-a=banding]').disabled = !h || it.status === 'gagal';
+    if (h && it.status === 'selesai') {
+      const img = e.querySelector('img');
+      if (img.dataset.pakai !== h.url) { img.dataset.pakai = h.url; img.src = h.url; e.querySelector('.thumb').classList.remove('kosong'); }
+    }
+  }
+  function hapus(it) {
+    files = files.filter(f => f !== it);
+    URL.revokeObjectURL(it.urlAsli);
+    if (it.hasil && it.hasil.url) URL.revokeObjectURL(it.hasil.url);
+    it.el.remove();
+    ringkas();
+  }
+  function ringkas() {
+    const ada = files.length > 0;
+    $('#ringkas').hidden = !ada;
+    $('#kosongInfo').hidden = ada;
+    $('#drop').classList.toggle('kecil', ada);
+    $('#dropJudul').textContent = ada ? 'Tambah foto lagi' : 'Pilih foto atau tarik ke sini';
+    $('#btnPilih span').textContent = ada ? 'Tambah' : 'Pilih foto';
+    if (!ada) return;
+    const siap = files.filter(f => f.status === 'selesai'), gagal = files.filter(f => f.status === 'gagal');
+    const sisa = files.length - siap.length - gagal.length;
+    const asli = siap.reduce((a, f) => a + f.file.size, 0), hasil = siap.reduce((a, f) => a + f.hasil.blob.size, 0);
+    $('#rJudul').textContent = sisa ? `Memproses… ${siap.length + gagal.length} dari ${files.length} selesai` : `${siap.length} foto siap` + (gagal.length ? `, ${gagal.length} gagal` : '');
+    const hemat = asli ? Math.round((1 - hasil / asli) * 100) : 0;
+    $('#rUkuran').innerHTML = siap.length ? `<span class="num">${ukuran(asli)} → ${ukuran(hasil)}</span>` + (hemat > 0 ? ` · <span class="hemat">hemat ${hemat}%</span>` : '') : 'Tunggu sebentar ya';
+    $('#rProg').style.width = sisa ? ((siap.length + gagal.length) / files.length * 100) + '%' : '0';
+    $('#unduhSemua').disabled = !siap.length || sisa > 0;
+    $('#unduhLbl').textContent = siap.length > 1 ? `Unduh semua (ZIP)` : 'Unduh';
+    $('#bagikan').hidden = !bisaBagikan;
+    $('#bagikan').disabled = !siap.length || sisa > 0;
+  }
+
+  // ---------- unduh ----------
+  function unduhBlob(blob, nama) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nama;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  // ZIP sederhana tanpa kompresi (gambar sudah terkompresi, jadi tidak perlu dikompres lagi)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  async function buatZip(isi) {
+    const enc = new TextEncoder(), bagian = [], pusat = [];
+    const d = new Date();
+    const jam = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const tgl = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    let offset = 0;
+    for (const e of isi) {
+      const data = new Uint8Array(await e.blob.arrayBuffer()), nama = enc.encode(e.nama), crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, jam, true); h.setUint16(12, tgl, true); h.setUint32(14, crc, true);
+      h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nama.length, true); h.setUint16(28, 0, true);
+      bagian.push(h, nama, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, jam, true); c.setUint16(14, tgl, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nama.length, true);
+      c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true); c.setUint32(38, 0, true); c.setUint32(42, offset, true);
+      pusat.push(c, nama);
+      offset += 30 + nama.length + data.length;
+    }
+    const besarPusat = pusat.reduce((a, p) => a + p.byteLength, 0);
+    const akhir = new DataView(new ArrayBuffer(22));
+    akhir.setUint32(0, 0x06054b50, true); akhir.setUint16(4, 0, true); akhir.setUint16(6, 0, true);
+    akhir.setUint16(8, isi.length, true); akhir.setUint16(10, isi.length, true);
+    akhir.setUint32(12, besarPusat, true); akhir.setUint32(16, offset, true); akhir.setUint16(20, 0, true);
+    return new Blob([...bagian, ...pusat, akhir], {type: 'application/zip'});
+  }
+  function namaUnik(list) {
+    const pakai = new Set();
+    return list.map(f => {
+      let n = f.hasil.nama, i = 2;
+      const m = /^(.*?)(\.[^.]+)?$/.exec(n);
+      while (pakai.has(n.toLowerCase())) n = `${m[1]} (${i++})${m[2] || ''}`;
+      pakai.add(n.toLowerCase());
+      return {nama: n, blob: f.hasil.blob};
+    });
+  }
+  $('#unduhSemua').addEventListener('click', async () => {
+    const siap = files.filter(f => f.status === 'selesai');
+    if (!siap.length) return;
+    if (siap.length === 1) return unduhBlob(siap[0].hasil.blob, siap[0].hasil.nama);
+    const btn = $('#unduhSemua'); btn.disabled = true; $('#unduhLbl').textContent = 'Menyiapkan ZIP…';
+    try {
+      const zip = await buatZip(namaUnik(siap));
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      unduhBlob(zip, `kecilin-foto-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.zip`);
+    } catch (e) { toast('Gagal membuat ZIP: ' + e.message); }
+    finally { ringkas(); }
+  });
+  $('#bagikan').addEventListener('click', async () => {
+    const fs = namaUnik(files.filter(f => f.status === 'selesai')).map(x => new File([x.blob], x.nama, {type: x.blob.type}));
+    try { await navigator.share({files: fs}); }
+    catch (e) { if (e.name !== 'AbortError') toast('Tidak bisa membagikan: ' + e.message); }
+  });
+  $('#hapusSemua').addEventListener('click', () => {
+    if (files.length > 3 && !confirm(`Hapus ${files.length} foto dari daftar?`)) return;
+    [...files].forEach(hapus);
+  });
+
+  // ---------- masukkan foto ----------
+  const pilih = $('#pilih');
+  $('#btnPilih').addEventListener('click', e => { e.stopPropagation(); pilih.click(); });
+  $('#drop').addEventListener('click', () => pilih.click());
+  pilih.addEventListener('change', () => { tambah(pilih.files); pilih.value = ''; });
+  let seret = 0;
+  const adaFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  addEventListener('dragenter', e => { if (!adaFile(e)) return; e.preventDefault(); seret++; document.body.classList.add('seret'); });
+  addEventListener('dragover', e => { if (adaFile(e)) e.preventDefault(); });
+  addEventListener('dragleave', () => { if (--seret <= 0) { seret = 0; document.body.classList.remove('seret'); } });
+  addEventListener('drop', e => {
+    if (!adaFile(e)) return;
+    e.preventDefault(); seret = 0; document.body.classList.remove('seret');
+    tambah(e.dataTransfer.files);
+  });
+  addEventListener('paste', e => {
+    const fs = [...(e.clipboardData && e.clipboardData.files || [])];
+    if (!fs.length) return;
+    e.preventDefault(); tambah(fs); toast(`${fs.length} gambar ditempel.`);
+  });
+
+  // ---------- pembanding ----------
+  const dlg = $('#banding');
+  let bItem = null, zoom = 'fit';
+  function bukaBanding(it) {
+    if (!it.hasil) return;
+    bItem = it;
+    $('#bNama').textContent = it.nama;
+    $('#bLabAsli').textContent = `${ukuran(it.file.size)} · ${it.w}×${it.h}`;
+    $('#bLabHasil').textContent = `${ukuran(it.hasil.blob.size)} · ${it.hasil.w}×${it.hasil.h}`;
+    $('#bAsli').src = it.urlAsli;
+    $('#bHasil').src = it.hasil.url;
+    dlg.showModal();
+    setZoom('fit'); geser(50);
+  }
+  function geser(v) {
+    v = Math.max(0, Math.min(100, v));
+    $('#bGeser').value = v;
+    $('#bHasil').style.clipPath = `inset(0 0 0 ${v}%)`;
+    $('#bGaris').style.left = v + '%';
+  }
+  function setZoom(z) {
+    zoom = z;
+    const st = $('#bStage'), wrap = $('#bWrap');
+    $$('[data-z]').forEach(b => b.setAttribute('aria-pressed', b.dataset.z === z));
+    st.classList.toggle('zoom', z === '100');
+    if (z === '100') st.style.width = bItem.w + 'px';
+    else {
+      const maxW = wrap.clientWidth, maxH = wrap.clientHeight || innerHeight * .6;
+      st.style.width = Math.max(50, Math.min(maxW, bItem.w, maxH * bItem.w / bItem.h)) + 'px';
+    }
+  }
+  $$('[data-z]').forEach(b => b.addEventListener('click', () => setZoom(b.dataset.z)));
+  $('#bGeser').addEventListener('input', e => geser(+e.target.value));
+  $('#bTutup').addEventListener('click', () => dlg.close());
+  $('#bUnduh').addEventListener('click', () => bItem && bItem.hasil && unduhBlob(bItem.hasil.blob, bItem.hasil.nama));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { $('#bAsli').removeAttribute('src'); $('#bHasil').removeAttribute('src'); });
+  let geret = false;
+  const posisi = e => { const r = $('#bStage').getBoundingClientRect(); geser((e.clientX - r.left) / r.width * 100); };
+  $('#bStage').addEventListener('pointerdown', e => { if (zoom === '100' && e.pointerType !== 'mouse') return; geret = true; $('#bStage').setPointerCapture(e.pointerId); posisi(e); });
+  $('#bStage').addEventListener('pointermove', e => { if (geret) posisi(e); });
+  $('#bStage').addEventListener('pointerup', () => { geret = false; });
+  $('#bStage').addEventListener('pointercancel', () => { geret = false; });
+  addEventListener('resize', () => { if (dlg.open && zoom === 'fit') setZoom('fit'); });
+
+  // panel tertutup di layar kecil supaya area foto langsung terlihat
+  if (matchMedia('(max-width: 880px)').matches) $('#panel').open = false;
+  isiPanel();
+  window.__kecilin = {files: () => files, buatZip, crc32, S};
+})();
+</script>
+</body>
+</html>
